@@ -1,0 +1,7 @@
+# Preserve SHA-256 of distributed files on checkout, including Windows.
+/data/** -text
+/results/*.csv -text
+/amino_acids_20x20.* -text
+/README.md -text
+/requirements.txt -text
+/verify.py -text

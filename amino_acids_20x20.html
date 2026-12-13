@@ -953,6 +953,7 @@ Q_{ij}-Q_{ik}-Q_{kj}
 
 <h3 class="experiment" id="e3"><small>Эксперимент 3</small>Предельные степени и критические тройки</h3>
 <p>Посмотрим, насколько сильно необходимо менять расстояния. Чем ближе <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>α</mi><mo>*</mo></msup><annotation encoding="application/x-tex">\alpha^*</annotation></semantics></math> к единице, тем слабее достаточно сжать отношения расстояний. Точки, где показатель не определён, исключаются только из расчёта связи с <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>α</mi><mo>*</mo></msup><annotation encoding="application/x-tex">\alpha^*</annotation></semantics></math>.</p>
+<p>В столбце <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>Δ</mi><annotation encoding="application/x-tex">\Delta</annotation></semantics></math> стоит превышение прямого расстояния над суммой двух других сторон у критической тройки до преобразования. Это <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Δ</mi><mo>=</mo><mi>c</mi><mo>−</mo><mi>a</mi><mo>−</mo><mi>b</mi></mrow><annotation encoding="application/x-tex">\Delta=c-a-b</annotation></semantics></math> в единицах данной матрицы. Больший разрыв не обязательно означает меньшую допустимую степень. Порог зависит от отношений <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi><mi>/</mi><mi>c</mi></mrow><annotation encoding="application/x-tex">a/c</annotation></semantics></math> и <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>b</mi><mi>/</mi><mi>c</mi></mrow><annotation encoding="application/x-tex">b/c</annotation></semantics></math>. Прочерк указывает на отсутствие критической тройки.</p>
 
 <details class="code"><summary>Определяющие тройки и корреляции <b>Python · 14</b></summary><pre class="highlight"><span class="k">def</span><span class="w"> </span><span class="nf">pam_trend</span><span class="p">(</span><span class="n">report</span><span class="p">):</span>
     <span class="n">series</span> <span class="o">=</span> <span class="n">report</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">PAM</span><span class="p">]</span>
@@ -962,16 +963,18 @@ Q_{ij}-Q_{ik}-Q_{kj}
             <span class="s1">'ρ с V'</span><span class="p">:</span><span class="n">rank_corr</span><span class="p">(</span><span class="n">series</span><span class="o">.</span><span class="n">number</span><span class="p">,</span> <span class="n">series</span><span class="o">.</span><span class="n">violations</span><span class="p">),</span>
             <span class="s1">'ρ с α*'</span><span class="p">:</span><span class="n">rank_corr</span><span class="p">(</span><span class="n">valid</span><span class="o">.</span><span class="n">number</span><span class="p">,</span> <span class="n">valid</span><span class="o">.</span><span class="n">alpha</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">11</span><span class="p">))}</span>
 
-<span class="k">def</span><span class="w"> </span><span class="nf">critical_frame</span><span class="p">(</span><span class="n">report</span><span class="p">,</span> <span class="n">names</span><span class="p">):</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">critical_frame</span><span class="p">(</span><span class="n">report</span><span class="p">,</span> <span class="n">names</span><span class="p">,</span> <span class="n">violations</span><span class="p">):</span>
     <span class="n">result</span> <span class="o">=</span> <span class="n">report</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">names</span><span class="p">,</span> <span class="p">[</span><span class="s1">'violations'</span><span class="p">,</span><span class="s1">'alpha'</span><span class="p">,</span><span class="s1">'p_star'</span><span class="p">,</span><span class="s1">'critical'</span><span class="p">]]</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span><span class="o">.</span><span class="n">reset_index</span><span class="p">()</span>
     <span class="n">result</span><span class="o">.</span><span class="n">columns</span> <span class="o">=</span> <span class="p">[</span><span class="s1">'Матрица'</span><span class="p">,</span><span class="s1">'Нарушений'</span><span class="p">,</span><span class="s1">'α*'</span><span class="p">,</span><span class="s1">'p*'</span><span class="p">,</span><span class="s1">'Критические тройки'</span><span class="p">]</span>
+    <span class="n">gaps</span> <span class="o">=</span> <span class="n">violations</span><span class="p">[</span><span class="n">violations</span><span class="o">.</span><span class="n">critical</span><span class="p">]</span><span class="o">.</span><span class="n">groupby</span><span class="p">(</span><span class="s1">'name'</span><span class="p">)[</span><span class="s1">'gap'</span><span class="p">]</span><span class="o">.</span><span class="n">agg</span><span class="p">(</span><span class="s1">', '</span><span class="o">.</span><span class="n">join</span><span class="p">)</span>
+    <span class="n">result</span><span class="p">[</span><span class="s1">'Δ'</span><span class="p">]</span> <span class="o">=</span> <span class="n">result</span><span class="p">[</span><span class="s1">'Матрица'</span><span class="p">]</span><span class="o">.</span><span class="n">map</span><span class="p">(</span><span class="n">gaps</span><span class="p">)</span><span class="o">.</span><span class="n">fillna</span><span class="p">(</span><span class="s1">'—'</span><span class="p">)</span>
     <span class="n">result</span><span class="p">[</span><span class="s1">'Критические тройки'</span><span class="p">]</span> <span class="o">=</span> <span class="n">result</span><span class="p">[</span><span class="s1">'Критические тройки'</span><span class="p">]</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="s1">''</span><span class="p">,</span> <span class="s1">'—'</span><span class="p">)</span>
     <span class="k">return</span> <span class="n">result</span>
 
 <span class="n">example_names</span> <span class="o">=</span> <span class="p">[</span><span class="s1">'PAM30'</span><span class="p">,</span><span class="s1">'PAM50'</span><span class="p">,</span><span class="s1">'PAM70'</span><span class="p">,</span><span class="s1">'PAM120'</span><span class="p">,</span><span class="s1">'PAM160'</span><span class="p">,</span><span class="s1">'PAM190'</span><span class="p">,</span><span class="s1">'PAM210'</span><span class="p">,</span>
                  <span class="s1">'PAM220'</span><span class="p">,</span><span class="s1">'PAM230'</span><span class="p">,</span><span class="s1">'PAM240'</span><span class="p">,</span><span class="s1">'PAM250'</span><span class="p">,</span><span class="s1">'BLOSUM30'</span><span class="p">,</span><span class="s1">'BLOSUM35'</span><span class="p">,</span>
                  <span class="s1">'BLOSUM40'</span><span class="p">,</span><span class="s1">'BLOSUM55'</span><span class="p">,</span><span class="s1">'BLOSUM62'</span><span class="p">,</span><span class="s1">'BLOSUM70'</span><span class="p">,</span><span class="s1">'BLOSUM75'</span><span class="p">]</span>
-<span class="n">show_frame</span><span class="p">(</span><span class="n">critical_frame</span><span class="p">(</span><span class="n">overview</span><span class="p">,</span> <span class="n">example_names</span><span class="p">),</span> <span class="p">{</span><span class="s1">'α*'</span><span class="p">:</span><span class="mi">6</span><span class="p">,</span> <span class="s1">'p*'</span><span class="p">:</span><span class="mi">6</span><span class="p">})</span>
+<span class="n">show_frame</span><span class="p">(</span><span class="n">critical_frame</span><span class="p">(</span><span class="n">overview</span><span class="p">,</span> <span class="n">example_names</span><span class="p">,</span> <span class="n">triples</span><span class="p">),</span> <span class="p">{</span><span class="s1">'α*'</span><span class="p">:</span><span class="mi">6</span><span class="p">,</span> <span class="s1">'p*'</span><span class="p">:</span><span class="mi">6</span><span class="p">})</span>
 <span class="n">show_frame</span><span class="p">(</span><span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">([</span><span class="n">pam_trend</span><span class="p">(</span><span class="n">overview</span><span class="p">)]),</span> <span class="p">{</span><span class="s1">'ρ с V'</span><span class="p">:</span><span class="mi">3</span><span class="p">,</span> <span class="s1">'ρ с α*'</span><span class="p">:</span><span class="mi">3</span><span class="p">})</span>
 </pre></details><div class="table-scroll"><table class="dataframe">
   <thead>
@@ -981,6 +984,7 @@ Q_{ij}-Q_{ik}-Q_{kj}
       <th>α*</th>
       <th>p*</th>
       <th>Критические тройки</th>
+      <th>Δ</th>
     </tr>
   </thead>
   <tbody>
@@ -990,6 +994,7 @@ Q_{ij}-Q_{ik}-Q_{kj}
       <td>0,864386</td>
       <td>1,156890</td>
       <td>N–S–C</td>
+      <td>2</td>
     </tr>
     <tr>
       <td>PAM50</td>
@@ -997,6 +1002,7 @@ Q_{ij}-Q_{ik}-Q_{kj}
       <td>0,904592</td>
       <td>1,105471</td>
       <td>R–Q–E</td>
+      <td>1</td>
     </tr>
     <tr>
       <td>PAM70</td>
@@ -1004,6 +1010,7 @@ Q_{ij}-Q_{ik}-Q_{kj}
       <td>0,816517</td>
       <td>1,224715</td>
       <td>N–S–C</td>
+      <td>2</td>
     </tr>
     <tr>
       <td>PAM120</td>
@@ -1011,6 +1018,7 @@ Q_{ij}-Q_{ik}-Q_{kj}
       <td>0,663916</td>
       <td>1,506216</td>
       <td>T–S–W</td>
+      <td>3</td>
     </tr>
     <tr>
       <td>PAM160</td>
@@ -1018,6 +1026,7 @@ Q_{ij}-Q_{ik}-Q_{kj}
       <td>0,618722</td>
       <td>1,616235</td>
       <td>N–S–C</td>
+      <td>3</td>
     </tr>
     <tr>
       <td>PAM190</td>
@@ -1025,6 +1034,7 @@ Q_{ij}-Q_{ik}-Q_{kj}
       <td>0,614652</td>
       <td>1,626936</td>
       <td>D–N–H</td>
+      <td>2</td>
     </tr>
     <tr>
       <td>PAM210</td>
@@ -1032,10 +1042,12 @@ Q_{ij}-Q_{ik}-Q_{kj}
       <td>0,536249</td>
       <td>1,864805</td>
       <td>C–S–T</td>
+      <td>3</td>
     </tr>
     <tr>
       <td>PAM220</td>
       <td>97</td>
+      <td>—</td>
       <td>—</td>
       <td>—</td>
       <td>—</td>
@@ -1046,10 +1058,12 @@ Q_{ij}-Q_{ik}-Q_{kj}
       <td>—</td>
       <td>—</td>
       <td>—</td>
+      <td>—</td>
     </tr>
     <tr>
       <td>PAM240</td>
       <td>100</td>
+      <td>—</td>
       <td>—</td>
       <td>—</td>
       <td>—</td>
@@ -1060,6 +1074,7 @@ Q_{ij}-Q_{ik}-Q_{kj}
       <td>0,563896</td>
       <td>1,773378</td>
       <td>H–N–S</td>
+      <td>2</td>
     </tr>
     <tr>
       <td>BLOSUM30</td>
@@ -1067,6 +1082,7 @@ Q_{ij}-Q_{ik}-Q_{kj}
       <td>0,663691</td>
       <td>1,506725</td>
       <td>C–L–Y</td>
+      <td>5</td>
     </tr>
     <tr>
       <td>BLOSUM35</td>
@@ -1074,6 +1090,7 @@ Q_{ij}-Q_{ik}-Q_{kj}
       <td>0,748222</td>
       <td>1,336502</td>
       <td>I–V–T</td>
+      <td>1</td>
     </tr>
     <tr>
       <td>BLOSUM40</td>
@@ -1081,6 +1098,7 @@ Q_{ij}-Q_{ik}-Q_{kj}
       <td>0,791944</td>
       <td>1,262716</td>
       <td>I–V–T</td>
+      <td>1</td>
     </tr>
     <tr>
       <td>BLOSUM55</td>
@@ -1088,12 +1106,14 @@ Q_{ij}-Q_{ik}-Q_{kj}
       <td>0,798546</td>
       <td>1,252276</td>
       <td>A–V–I</td>
+      <td>1</td>
     </tr>
     <tr>
       <td>BLOSUM62</td>
       <td>0</td>
       <td>1,000000</td>
       <td>1,000000</td>
+      <td>—</td>
       <td>—</td>
     </tr>
     <tr>
@@ -1102,6 +1122,7 @@ Q_{ij}-Q_{ik}-Q_{kj}
       <td>0,748222</td>
       <td>1,336502</td>
       <td>A–V–I</td>
+      <td>1</td>
     </tr>
     <tr>
       <td>BLOSUM75</td>
@@ -1109,6 +1130,7 @@ Q_{ij}-Q_{ik}-Q_{kj}
       <td>0,748222</td>
       <td>1,336502</td>
       <td>A–V–I</td>
+      <td>1</td>
     </tr>
   </tbody>
 </table></div><div class="table-scroll"><table class="dataframe">
@@ -1366,6 +1388,10 @@ C–S–N–H: 7 + 1 + 2 = 10
     <span class="s1">'α₁*'</span><span class="p">:</span><span class="n">overview</span><span class="o">.</span><span class="n">alpha</span><span class="p">,</span> <span class="s1">'α₂*'</span><span class="p">:</span><span class="n">other</span><span class="o">.</span><span class="n">alpha</span><span class="p">,</span>
     <span class="s1">'Тройка D₁'</span><span class="p">:</span><span class="n">overview</span><span class="o">.</span><span class="n">critical</span><span class="p">,</span> <span class="s1">'Тройка D₂'</span><span class="p">:</span><span class="n">other</span><span class="o">.</span><span class="n">critical</span>
 <span class="p">})</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="s1">''</span><span class="p">,</span> <span class="s1">'—'</span><span class="p">)</span>
+<span class="k">for</span> <span class="n">label</span><span class="p">,</span> <span class="n">viol</span> <span class="ow">in</span> <span class="p">[(</span><span class="s1">'Δ для D₁'</span><span class="p">,</span><span class="n">triples</span><span class="p">),</span> <span class="p">(</span><span class="s1">'Δ для D₂'</span><span class="p">,</span><span class="n">triples2</span><span class="p">)]:</span>
+    <span class="n">gaps</span> <span class="o">=</span> <span class="n">viol</span><span class="p">[</span><span class="n">viol</span><span class="o">.</span><span class="n">critical</span><span class="p">]</span><span class="o">.</span><span class="n">groupby</span><span class="p">(</span><span class="s1">'name'</span><span class="p">)[</span><span class="s1">'gap'</span><span class="p">]</span><span class="o">.</span><span class="n">agg</span><span class="p">(</span><span class="s1">', '</span><span class="o">.</span><span class="n">join</span><span class="p">)</span>
+    <span class="n">sensitivity</span><span class="p">[</span><span class="n">label</span><span class="p">]</span> <span class="o">=</span> <span class="n">sensitivity</span><span class="o">.</span><span class="n">index</span><span class="o">.</span><span class="n">to_series</span><span class="p">()</span><span class="o">.</span><span class="n">map</span><span class="p">(</span><span class="n">gaps</span><span class="p">)</span><span class="o">.</span><span class="n">fillna</span><span class="p">(</span><span class="s1">'—'</span><span class="p">)</span>
+<span class="n">sensitivity</span> <span class="o">=</span> <span class="n">sensitivity</span><span class="p">[[</span><span class="s1">'V₁'</span><span class="p">,</span><span class="s1">'V₂'</span><span class="p">,</span><span class="s1">'α₁*'</span><span class="p">,</span><span class="s1">'α₂*'</span><span class="p">,</span><span class="s1">'Тройка D₁'</span><span class="p">,</span><span class="s1">'Δ для D₁'</span><span class="p">,</span><span class="s1">'Тройка D₂'</span><span class="p">,</span><span class="s1">'Δ для D₂'</span><span class="p">]]</span>
 <span class="n">chosen</span> <span class="o">=</span> <span class="p">[</span><span class="s1">'PAM30'</span><span class="p">,</span><span class="s1">'PAM70'</span><span class="p">,</span><span class="s1">'PAM120'</span><span class="p">,</span><span class="s1">'PAM160'</span><span class="p">,</span><span class="s1">'PAM200'</span><span class="p">,</span><span class="s1">'PAM220'</span><span class="p">,</span><span class="s1">'PAM250'</span><span class="p">,</span>
           <span class="s1">'BLOSUM30'</span><span class="p">,</span><span class="s1">'BLOSUM55'</span><span class="p">,</span><span class="s1">'BLOSUM62'</span><span class="p">,</span><span class="s1">'BLOSUM70'</span><span class="p">,</span><span class="s1">'BLOSUM75'</span><span class="p">]</span>
 <span class="n">show_frame</span><span class="p">(</span><span class="n">sensitivity</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">chosen</span><span class="p">]</span><span class="o">.</span><span class="n">reset_index</span><span class="p">()</span><span class="o">.</span><span class="n">rename</span><span class="p">(</span><span class="n">columns</span><span class="o">=</span><span class="p">{</span><span class="s1">'name'</span><span class="p">:</span><span class="s1">'Матрица'</span><span class="p">}),</span>
@@ -1385,7 +1411,9 @@ C–S–N–H: 7 + 1 + 2 = 10
       <th>α₁*</th>
       <th>α₂*</th>
       <th>Тройка D₁</th>
+      <th>Δ для D₁</th>
       <th>Тройка D₂</th>
+      <th>Δ для D₂</th>
     </tr>
   </thead>
   <tbody>
@@ -1396,7 +1424,9 @@ C–S–N–H: 7 + 1 + 2 = 10
       <td>0,8644</td>
       <td>0,8933</td>
       <td>N–S–C</td>
+      <td>2</td>
       <td>C–Y–F</td>
+      <td>17/95</td>
     </tr>
     <tr>
       <td>PAM70</td>
@@ -1405,7 +1435,9 @@ C–S–N–H: 7 + 1 + 2 = 10
       <td>0,8165</td>
       <td>0,8580</td>
       <td>N–S–C</td>
+      <td>2</td>
       <td>F–I–V</td>
+      <td>16/91</td>
     </tr>
     <tr>
       <td>PAM120</td>
@@ -1414,7 +1446,9 @@ C–S–N–H: 7 + 1 + 2 = 10
       <td>0,6639</td>
       <td>0,8069</td>
       <td>T–S–W</td>
+      <td>3</td>
       <td>L–M–K</td>
+      <td>17/65</td>
     </tr>
     <tr>
       <td>PAM160</td>
@@ -1423,7 +1457,9 @@ C–S–N–H: 7 + 1 + 2 = 10
       <td>0,6187</td>
       <td>0,7495</td>
       <td>N–S–C</td>
+      <td>3</td>
       <td>C–Y–F</td>
+      <td>7/24</td>
     </tr>
     <tr>
       <td>PAM200</td>
@@ -1432,12 +1468,16 @@ C–S–N–H: 7 + 1 + 2 = 10
       <td>0,5866</td>
       <td>0,7680</td>
       <td>N–S–C</td>
+      <td>4</td>
       <td>L–M–K</td>
+      <td>398/1365</td>
     </tr>
     <tr>
       <td>PAM220</td>
       <td>97</td>
       <td>36</td>
+      <td>—</td>
+      <td>—</td>
       <td>—</td>
       <td>—</td>
       <td>—</td>
@@ -1450,7 +1490,9 @@ C–S–N–H: 7 + 1 + 2 = 10
       <td>0,5639</td>
       <td>0,6735</td>
       <td>H–N–S</td>
+      <td>2</td>
       <td>G–V–I</td>
+      <td>4/15</td>
     </tr>
     <tr>
       <td>BLOSUM30</td>
@@ -1459,7 +1501,9 @@ C–S–N–H: 7 + 1 + 2 = 10
       <td>0,6637</td>
       <td>0,7565</td>
       <td>C–L–Y</td>
+      <td>5</td>
       <td>L–M–K</td>
+      <td>3/10</td>
     </tr>
     <tr>
       <td>BLOSUM55</td>
@@ -1468,7 +1512,9 @@ C–S–N–H: 7 + 1 + 2 = 10
       <td>0,7985</td>
       <td>0,8860</td>
       <td>A–V–I</td>
+      <td>1</td>
       <td>A–V–I</td>
+      <td>1/11</td>
     </tr>
     <tr>
       <td>BLOSUM62</td>
@@ -1476,6 +1522,8 @@ C–S–N–H: 7 + 1 + 2 = 10
       <td>0</td>
       <td>1,0000</td>
       <td>1,0000</td>
+      <td>—</td>
+      <td>—</td>
       <td>—</td>
       <td>—</td>
     </tr>
@@ -1486,7 +1534,9 @@ C–S–N–H: 7 + 1 + 2 = 10
       <td>0,7482</td>
       <td>0,7482</td>
       <td>A–V–I</td>
+      <td>1</td>
       <td>A–V–I</td>
+      <td>1/4</td>
     </tr>
     <tr>
       <td>BLOSUM75</td>
@@ -1495,7 +1545,9 @@ C–S–N–H: 7 + 1 + 2 = 10
       <td>0,7482</td>
       <td>0,7482</td>
       <td>A–V–I</td>
+      <td>1</td>
       <td>A–V–I</td>
+      <td>1/4</td>
     </tr>
   </tbody>
 </table></div><div class="table-scroll"><table class="dataframe">
@@ -1600,7 +1652,7 @@ C–S–N–H: 7 + 1 + 2 = 10
 <li><strong>Подтверждаем и количественно уточняем известную тенденцию.</strong> Для основной формулы при росте номера PAM число нарушений в целом растёт (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>ρ</mi><mi>S</mi></msub><mo>=</mo><mn>0</mn><mo>,</mo><mn>970</mn></mrow><annotation encoding="application/x-tex">\rho_S=0{,}970</annotation></semantics></math> на 23 таблицах), а допустимая степень снижается (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>ρ</mi><mi>S</mi></msub><mo>=</mo><mi>−</mi><mn>0</mn><mo>,</mo><mn>956</mn></mrow><annotation encoding="application/x-tex">\rho_S=-0{,}956</annotation></semantics></math> на 20 таблицах с определённым порогом). В базовом варианте восемь BLOSUM из 14 удовлетворяют аксиомам без коррекции. Все 23 PAM нарушают неравенство треугольника. В PAM220, PAM230 и PAM240 ни одна из двух коррекций не разделяет D и E.</li>
 <li><strong>Приоритет строгого порядка.</strong> Если требуется сохранить все сравнения пар, используем степень <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>α</mi><mo>*</mo></msup><annotation encoding="application/x-tex">\alpha^*</annotation></semantics></math> при условии, что она определена. Любая меньшая положительная степень тоже допустима. Выбор границы сохраняет отношения положительных расстояний ближе к исходным внутри этого семейства степеней.</li>
 <li><strong>Приоритет численной близости.</strong> На 20 сравнимых PAM замыкание в среднем дало 6,55% ошибки против 11,26%. Оно укоротило в среднем 19,71% пар. Диапазон от 6,32% в PAM50 до 35,79% в PAM200. Эффект зависит от критерия и выборки.</li>
-<li><strong>Состав троек.</strong> Для обеих формул в шести BLOSUM с нарушениями каждая критическая тройка содержит два гидрофобных остатка. При основной формуле это всего три разные тройки. В разделе 6 проверяем устойчивость наблюдения и отдельно рассматриваем все нарушения.</li>
+<li><strong>Состав троек.</strong> Для обеих формул в шести BLOSUM с нарушениями каждая критическая тройка содержит два гидрофобных остатка. При основной формуле это всего три разные тройки. В 32 из 33 нарушений BLOSUM встречается хотя бы один гидрофобный остаток (97,0% при доле 74,9% среди всех троек). Из 33 наблюдений 22 относятся к BLOSUM30. В разделе 6 проверяем устойчивость наблюдения и отдельно рассматриваем все нарушения.</li>
 <li><strong>Пределы интерпретации.</strong> Все выводы относятся к указанным числовым таблицам, алфавиту и двум формулам. Сравнения попарных расстояний зависимы, как и матрицы одной серии. Мы не оцениваем статистическую значимость и не делаем выводов о скорости реальных замен, функции конкретного белка или качестве выравниваний.</li>
 </ol>
 <p>Далее разбираем состав критических троек и согласие расстояний с таблицей Грантама. Эти дополнительные проверки помогают интерпретировать результаты пяти основных экспериментов. Последняя иллюстрация показывает ограничения двумерной проекции.</p>
@@ -1655,13 +1707,18 @@ C–S–N–H: 7 + 1 + 2 = 10
 <span class="nb">print</span><span class="p">(</span><span class="s1">'Совпадений с αHy по направленному счёту:'</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">published_Hy</span><span class="p">),</span> <span class="s1">'из'</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">published_BC</span><span class="p">))</span>
 
 <span class="n">bs</span> <span class="o">=</span> <span class="n">hy1</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">BLOSUM</span><span class="p">]</span><span class="o">.</span><span class="n">query</span><span class="p">(</span><span class="s1">'violations &gt; 0'</span><span class="p">)</span>
+<span class="n">critical_bs</span> <span class="o">=</span> <span class="n">annotated</span><span class="p">[(</span><span class="n">annotated</span><span class="o">.</span><span class="n">variant</span> <span class="o">==</span> <span class="s1">'D1'</span><span class="p">)</span> <span class="o">&amp;</span> <span class="p">(</span><span class="n">annotated</span><span class="o">.</span><span class="n">family</span> <span class="o">==</span> <span class="s1">'BLOSUM'</span><span class="p">)</span>
+                        <span class="o">&amp;</span> <span class="n">annotated</span><span class="o">.</span><span class="n">critical</span><span class="p">]</span><span class="o">.</span><span class="n">set_index</span><span class="p">(</span><span class="s1">'name'</span><span class="p">)</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">bs</span><span class="o">.</span><span class="n">index</span><span class="p">]</span>
 <span class="n">detail</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">({</span><span class="s1">'Матрица'</span><span class="p">:</span><span class="n">bs</span><span class="o">.</span><span class="n">index</span><span class="p">,</span>
                        <span class="s1">'С гидрофобными'</span><span class="p">:(</span><span class="n">bs</span><span class="o">.</span><span class="n">with_hydro</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">str</span><span class="p">)</span><span class="o">+</span><span class="s1">' из '</span><span class="o">+</span><span class="n">bs</span><span class="o">.</span><span class="n">violations</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">str</span><span class="p">))</span><span class="o">.</span><span class="n">values</span><span class="p">,</span>
                        <span class="s1">'Критическая тройка'</span><span class="p">:</span><span class="n">bs</span><span class="o">.</span><span class="n">critical_triples</span><span class="o">.</span><span class="n">values</span><span class="p">,</span>
-                       <span class="s1">'Посредник'</span><span class="p">:</span><span class="n">bs</span><span class="o">.</span><span class="n">critical_triples</span><span class="o">.</span><span class="n">str</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="s1">'–'</span><span class="p">)</span><span class="o">.</span><span class="n">str</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">values</span><span class="p">,</span>
+                       <span class="s1">'Посредник'</span><span class="p">:</span><span class="n">critical_bs</span><span class="o">.</span><span class="n">mediator</span><span class="o">.</span><span class="n">values</span><span class="p">,</span>
+                       <span class="s1">'c'</span><span class="p">:</span><span class="n">critical_bs</span><span class="o">.</span><span class="n">direct</span><span class="o">.</span><span class="n">map</span><span class="p">(</span><span class="n">Fraction</span><span class="p">)</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">float</span><span class="p">)</span><span class="o">.</span><span class="n">values</span><span class="p">,</span>
+                       <span class="s1">'a + b'</span><span class="p">:(</span><span class="n">critical_bs</span><span class="o">.</span><span class="n">left</span><span class="o">.</span><span class="n">map</span><span class="p">(</span><span class="n">Fraction</span><span class="p">)</span><span class="o">+</span><span class="n">critical_bs</span><span class="o">.</span><span class="n">right</span><span class="o">.</span><span class="n">map</span><span class="p">(</span><span class="n">Fraction</span><span class="p">))</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">float</span><span class="p">)</span><span class="o">.</span><span class="n">values</span><span class="p">,</span>
+                       <span class="s1">'Δ'</span><span class="p">:</span><span class="n">critical_bs</span><span class="o">.</span><span class="n">gap</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">int</span><span class="p">)</span><span class="o">.</span><span class="n">values</span><span class="p">,</span>
                        <span class="s1">'α* на 20'</span><span class="p">:</span><span class="n">overview</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">bs</span><span class="o">.</span><span class="n">index</span><span class="p">,</span><span class="s1">'alpha'</span><span class="p">]</span><span class="o">.</span><span class="n">values</span><span class="p">,</span>
                        <span class="s1">'α* на 13'</span><span class="p">:</span><span class="n">bs</span><span class="o">.</span><span class="n">alpha_13</span><span class="o">.</span><span class="n">values</span><span class="p">})</span>
-<span class="n">show_frame</span><span class="p">(</span><span class="n">detail</span><span class="p">,</span> <span class="p">{</span><span class="s1">'α* на 20'</span><span class="p">:</span><span class="mi">4</span><span class="p">,</span> <span class="s1">'α* на 13'</span><span class="p">:</span><span class="mi">4</span><span class="p">})</span>
+<span class="n">show_frame</span><span class="p">(</span><span class="n">detail</span><span class="p">,</span> <span class="p">{</span><span class="s1">'c'</span><span class="p">:</span><span class="mi">1</span><span class="p">,</span> <span class="s1">'a + b'</span><span class="p">:</span><span class="mi">1</span><span class="p">,</span> <span class="s1">'α* на 20'</span><span class="p">:</span><span class="mi">4</span><span class="p">,</span> <span class="s1">'α* на 13'</span><span class="p">:</span><span class="mi">4</span><span class="p">})</span>
 <span class="n">total_columns</span> <span class="o">=</span> <span class="p">[</span><span class="s1">'violations'</span><span class="p">,</span><span class="s1">'with_hydro'</span><span class="p">,</span><span class="s1">'critical_count'</span><span class="p">,</span><span class="s1">'critical_with_hydro'</span><span class="p">,</span>
                  <span class="s1">'critical_two'</span><span class="p">,</span><span class="s1">'critical_mediator'</span><span class="p">]</span>
 <span class="n">composition</span> <span class="o">=</span> <span class="n">hydrophobic</span><span class="o">.</span><span class="n">groupby</span><span class="p">([</span><span class="s1">'variant'</span><span class="p">,</span><span class="s1">'family'</span><span class="p">],</span> <span class="n">sort</span><span class="o">=</span><span class="kc">False</span><span class="p">)[</span><span class="n">total_columns</span><span class="p">]</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span>
@@ -1676,6 +1733,9 @@ C–S–N–H: 7 + 1 + 2 = 10
       <th>С гидрофобными</th>
       <th>Критическая тройка</th>
       <th>Посредник</th>
+      <th>c</th>
+      <th>a + b</th>
+      <th>Δ</th>
       <th>α* на 20</th>
       <th>α* на 13</th>
     </tr>
@@ -1686,6 +1746,9 @@ C–S–N–H: 7 + 1 + 2 = 10
       <td>22 из 22</td>
       <td>C–L–Y</td>
       <td>L</td>
+      <td>19,0</td>
+      <td>14,0</td>
+      <td>5</td>
       <td>0,6637</td>
       <td>1,0000</td>
     </tr>
@@ -1694,6 +1757,9 @@ C–S–N–H: 7 + 1 + 2 = 10
       <td>4 из 5</td>
       <td>I–V–T</td>
       <td>V</td>
+      <td>6,0</td>
+      <td>5,0</td>
+      <td>1</td>
       <td>0,7482</td>
       <td>0,8314</td>
     </tr>
@@ -1702,6 +1768,9 @@ C–S–N–H: 7 + 1 + 2 = 10
       <td>3 из 3</td>
       <td>I–V–T</td>
       <td>V</td>
+      <td>7,0</td>
+      <td>6,0</td>
+      <td>1</td>
       <td>0,7919</td>
       <td>1,0000</td>
     </tr>
@@ -1710,6 +1779,9 @@ C–S–N–H: 7 + 1 + 2 = 10
       <td>1 из 1</td>
       <td>A–V–I</td>
       <td>V</td>
+      <td>7,5</td>
+      <td>6,5</td>
+      <td>1</td>
       <td>0,7985</td>
       <td>1,0000</td>
     </tr>
@@ -1718,6 +1790,9 @@ C–S–N–H: 7 + 1 + 2 = 10
       <td>1 из 1</td>
       <td>A–V–I</td>
       <td>V</td>
+      <td>6,0</td>
+      <td>5,0</td>
+      <td>1</td>
       <td>0,7482</td>
       <td>1,0000</td>
     </tr>
@@ -1726,6 +1801,9 @@ C–S–N–H: 7 + 1 + 2 = 10
       <td>1 из 1</td>
       <td>A–V–I</td>
       <td>V</td>
+      <td>6,0</td>
+      <td>5,0</td>
+      <td>1</td>
       <td>0,7482</td>
       <td>1,0000</td>
     </tr>
@@ -1787,7 +1865,12 @@ C–S–N–H: 7 + 1 + 2 = 10
   </tbody>
 </table></div>
 <p>В последней таблице три правых столбца относятся только к критическим тройкам. «Ровно два» означает два гидрофобных остатка в тройке.</p>
-<p><strong>BLOSUM.</strong> Для основной формулы у BLOSUM30 все 22 нарушения затрагивают группу, у BLOSUM40 — все три. В расширенной серии в 32 случаях из 33 есть хотя бы один гидрофобный остаток. Единственное исключение — G–S–T у BLOSUM35, где <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>8</mn><mo>&gt;</mo><mn>4</mn><mo>,</mo><mn>5</mn><mo>+</mo><mn>2</mn><mo>,</mo><mn>5</mn></mrow><annotation encoding="application/x-tex">8&gt;4{,}5+2{,}5</annotation></semantics></math>. Эта матрица отсутствует в таблице 1 Baussand и Carbone. При переходе на 13 букв у неё остаётся одно нарушение и порог возрастает с 0,7482 до 0,8314. У остальных 13 BLOSUM на сокращённом алфавите нарушений нет.</p>
+<p><strong>BLOSUM.</strong> Для основной формулы у BLOSUM30 все 22 нарушения затрагивают группу, у BLOSUM40 — все три. В расширенной серии хотя бы один такой остаток встречается в 32 случаях из 33 (97,0% при базовой доле 74,9%). При этом 22 случая из 33 приходятся на BLOSUM30, а в соседних таблицах повторяются одни и те же тройки. Это описательное сравнение частот, которое не предполагает независимость наблюдений. Единственное исключение — G–S–T у BLOSUM35, где <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>8</mn><mo>&gt;</mo><mn>4</mn><mo>,</mo><mn>5</mn><mo>+</mo><mn>2</mn><mo>,</mo><mn>5</mn></mrow><annotation encoding="application/x-tex">8&gt;4{,}5+2{,}5</annotation></semantics></math>. Эта матрица отсутствует в таблице 1 Baussand и Carbone. При переходе на 13 букв у неё остаётся одно нарушение и порог возрастает с 0,7482 до 0,8314. У остальных 13 BLOSUM на сокращённом алфавите нарушений нет.</p>
+<p><strong>Масштаб нарушения и округление.</strong> Для пяти критических троек BLOSUM превышение <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>Δ</mi><annotation encoding="application/x-tex">\Delta</annotation></semantics></math> равно 1. Для C–L–Y у BLOSUM30 оно равно 5. Для основной формулы можно проверить, что</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Δ</mi><mo>=</mo><msubsup><mi>D</mi><mrow><mi>x</mi><mi>z</mi></mrow><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow></msubsup><mo>−</mo><msubsup><mi>D</mi><mrow><mi>x</mi><mi>y</mi></mrow><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow></msubsup><mo>−</mo><msubsup><mi>D</mi><mrow><mi>y</mi><mi>z</mi></mrow><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow></msubsup><mo>=</mo><msub><mi>S</mi><mrow><mi>x</mi><mi>y</mi></mrow></msub><mo>+</mo><msub><mi>S</mi><mrow><mi>y</mi><mi>z</mi></mrow></msub><mo>−</mo><msub><mi>S</mi><mrow><mi>x</mi><mi>z</mi></mrow></msub><mo>−</mo><msub><mi>S</mi><mrow><mi>y</mi><mi>y</mi></mrow></msub><mi>.</mi></mrow><annotation encoding="application/x-tex">
+\Delta=D^{(1)}_{xz}-D^{(1)}_{xy}-D^{(1)}_{yz}=S_{xy}+S_{yz}-S_{xz}-S_{yy}.
+</annotation></semantics></math></p>
+<p>Если каждый из четырёх баллов округлён один раз до ближайшего целого, его ошибка по модулю не превосходит <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi>/</mi><mn>2</mn></mrow><annotation encoding="application/x-tex">1/2</annotation></semantics></math>. Поэтому ошибка <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>Δ</mi><annotation encoding="application/x-tex">\Delta</annotation></semantics></math> не больше 2. Разрыв 1 у A–V–I совместим с гипотезой <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC2614183/#sec13">Baussand и Carbone для BLOSUM70</a>, но причину без исходных баллов установить нельзя. При разрыве 5 у BLOSUM30 до такого округления оставалось бы превышение как минимум 3. Эта граница относится только к <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>D</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow></msup><annotation encoding="application/x-tex">D^{(1)}</annotation></semantics></math> и одному заключительному округлению.</p>
 <p><strong>Порог и посредник.</strong> При основной формуле во всех шести BLOSUM с нарушениями критическая тройка содержит ровно два гидрофобных остатка, один из которых стоит в середине. Разных троек всего три — C–L–Y, I–V–T и A–V–I. Например, у BLOSUM70 валин близок к изолейцину и к аланину настолько, что путь A–V–I короче прямого A–I. При нормировке закономерность сохраняется, хотя у BLOSUM30 критической становится L–M–K.</p>
 <p><strong>Ограничение.</strong> У сравнимых PAM посредник входит в группу в 0 из 20 критических троек для основной формулы и в 11 из 20 для нормированной. Таким образом, вывод о различии семейств чувствителен к способу получения расстояния. Наблюдение о BLOSUM согласуется с ролью гидрофобных остатков в баллах замен. Шесть связанных матриц и три разные тройки не позволяют установить причину этой связи. По таблице баллов нельзя восстановить реальный путь замен или положение остатков в структуре белка.</p>
 
@@ -1899,6 +1982,13 @@ F–M–V   50 &gt; 28 + 21
 <span class="n">gr_means</span><span class="o">.</span><span class="n">method</span> <span class="o">=</span> <span class="n">gr_means</span><span class="o">.</span><span class="n">method</span><span class="o">.</span><span class="n">map</span><span class="p">({</span><span class="s1">'original'</span><span class="p">:</span><span class="s1">'Исходная'</span><span class="p">,</span> <span class="s1">'power'</span><span class="p">:</span><span class="s1">'Степень'</span><span class="p">,</span> <span class="s1">'closure'</span><span class="p">:</span><span class="s1">'Замыкание'</span><span class="p">})</span>
 <span class="n">gr_means</span><span class="o">.</span><span class="n">columns</span> <span class="o">=</span> <span class="p">[</span><span class="s1">'Формула'</span><span class="p">,</span><span class="s1">'Серия'</span><span class="p">,</span><span class="s1">'Метод'</span><span class="p">,</span><span class="s1">'Матриц'</span><span class="p">,</span><span class="s1">'Спирмен'</span><span class="p">,</span><span class="s1">'Пирсон'</span><span class="p">]</span>
 <span class="n">show_frame</span><span class="p">(</span><span class="n">gr_means</span><span class="p">,</span> <span class="p">{</span><span class="s1">'Спирмен'</span><span class="p">:</span><span class="mi">4</span><span class="p">,</span><span class="s1">'Пирсон'</span><span class="p">:</span><span class="mi">4</span><span class="p">})</span>
+
+<span class="c1"># Разброс парных изменений по тем же матрицам. У каждой таблицы одинаковый вес.</span>
+<span class="n">paired_gr</span> <span class="o">=</span> <span class="n">grantham</span><span class="o">.</span><span class="n">pivot</span><span class="p">(</span><span class="n">index</span><span class="o">=</span><span class="p">[</span><span class="s1">'variant'</span><span class="p">,</span><span class="s1">'family'</span><span class="p">,</span><span class="s1">'name'</span><span class="p">],</span> <span class="n">columns</span><span class="o">=</span><span class="s1">'method'</span><span class="p">,</span> <span class="n">values</span><span class="o">=</span><span class="s1">'spearman'</span><span class="p">)</span>
+<span class="n">differences</span> <span class="o">=</span> <span class="n">paired_gr</span><span class="o">.</span><span class="n">closure</span> <span class="o">-</span> <span class="n">paired_gr</span><span class="o">.</span><span class="n">original</span>
+<span class="n">spread</span> <span class="o">=</span> <span class="n">differences</span><span class="o">.</span><span class="n">groupby</span><span class="p">(</span><span class="n">level</span><span class="o">=</span><span class="p">[</span><span class="s1">'variant'</span><span class="p">,</span><span class="s1">'family'</span><span class="p">])</span><span class="o">.</span><span class="n">agg</span><span class="p">([</span><span class="s1">'size'</span><span class="p">,</span><span class="s1">'mean'</span><span class="p">,</span><span class="s1">'min'</span><span class="p">,</span><span class="s1">'max'</span><span class="p">])</span><span class="o">.</span><span class="n">reset_index</span><span class="p">()</span>
+<span class="n">spread</span><span class="o">.</span><span class="n">columns</span> <span class="o">=</span> <span class="p">[</span><span class="s1">'Формула'</span><span class="p">,</span><span class="s1">'Серия'</span><span class="p">,</span><span class="s1">'Матриц'</span><span class="p">,</span><span class="s1">'Среднее Δρ'</span><span class="p">,</span><span class="s1">'Минимум Δρ'</span><span class="p">,</span><span class="s1">'Максимум Δρ'</span><span class="p">]</span>
+<span class="n">show_frame</span><span class="p">(</span><span class="n">spread</span><span class="p">,</span> <span class="p">{</span><span class="n">k</span><span class="p">:</span><span class="mi">6</span> <span class="k">for</span> <span class="n">k</span> <span class="ow">in</span> <span class="n">spread</span><span class="o">.</span><span class="n">columns</span><span class="p">[</span><span class="mi">3</span><span class="p">:]})</span>
 </pre></details><div class="table-scroll"><table class="dataframe">
   <thead>
     <tr style="text-align: left;">
@@ -2008,10 +2098,55 @@ F–M–V   50 &gt; 28 + 21
       <td>0,6259</td>
     </tr>
   </tbody>
+</table></div><div class="table-scroll"><table class="dataframe">
+  <thead>
+    <tr style="text-align: left;">
+      <th>Формула</th>
+      <th>Серия</th>
+      <th>Матриц</th>
+      <th>Среднее Δρ</th>
+      <th>Минимум Δρ</th>
+      <th>Максимум Δρ</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>D1</td>
+      <td>BLOSUM</td>
+      <td>14</td>
+      <td>0,000437</td>
+      <td>-0,001233</td>
+      <td>0,005885</td>
+    </tr>
+    <tr>
+      <td>D1</td>
+      <td>PAM</td>
+      <td>20</td>
+      <td>-0,016269</td>
+      <td>-0,038544</td>
+      <td>0,001130</td>
+    </tr>
+    <tr>
+      <td>D2</td>
+      <td>BLOSUM</td>
+      <td>14</td>
+      <td>0,001042</td>
+      <td>0,000000</td>
+      <td>0,006065</td>
+    </tr>
+    <tr>
+      <td>D2</td>
+      <td>PAM</td>
+      <td>20</td>
+      <td>-0,000039</td>
+      <td>-0,005998</td>
+      <td>0,009935</td>
+    </tr>
+  </tbody>
 </table></div>
-<p><strong>Что показывает сравнение.</strong> Для основной формулы на 20 PAM средняя ранговая корреляция с Грантамом после замыкания снижается с 0,5940 до 0,5777. Для PAM250 она меняется с 0,6087 до 0,5807. У 14 BLOSUM разница средних мала, от 0,6257 до 0,6261. Восемь из них уже метричны, и обе коррекции оставляют их без изменений.</p>
-<p>Для степенного преобразования совпадение ранговой корреляции с исходной следует из строгой монотонности. Изменение корреляции Пирсона зависит от соотношения самих величин. При нормировке средняя ранговая корреляция на PAM до и после замыкания округляется до 0,6832. Разница, заметная для основной формулы, здесь практически исчезает.</p>
-<p>Грантам измеряет различия в составе, полярности и объёме. Такое сопоставление показывает согласованность двух представлений об аминокислотах. Оно не проверяет качество выравниваний, а сама опубликованная таблица содержит три нарушения неравенства треугольника.</p>
+<p><strong>Связь с физико-химическими свойствами умеренная.</strong> Для основной формулы средняя корреляция Спирмена с Грантамом составляет 0,5940 на 20 PAM и 0,6257 на 14 BLOSUM. Вторая таблица показывает разности <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Δ</mi><mi>ρ</mi></mrow><annotation encoding="application/x-tex">\Delta\rho</annotation></semantics></math> для каждой матрицы, вычисленные как корреляция после замыкания минус исходная. Минимум и максимум описывают разброс внутри серии.</p>
+<p>У PAM при основной формуле среднее после замыкания равно 0,5777. Изменение составляет в среднем −0,01627, от −0,03854 до +0,00113. У BLOSUM среднее становится 0,6261. Восемь из этих матриц уже метричны. Для нормированной формулы на тех же 20 PAM средняя разность близка к нулю (−0,000039), хотя отдельные изменения лежат между −0,0060 и +0,0099. По этим данным нельзя заключить, что замыкание систематически ухудшает согласие с Грантамом.</p>
+<p>Степень сохраняет ранговую корреляцию в силу строгой монотонности. Грантам измеряет различия в составе, полярности и объёме. Согласие с его таблицей не оценивает качество выравниваний белков. Сама опубликованная таблица содержит три нарушения неравенства треугольника.</p>
 
 <h3 id="в.-как-выглядит-замыкание-pam250-на-плоскости">В. Как выглядит замыкание PAM250 на плоскости</h3>
 <p>Для иллюстрации используем классическое многомерное шкалирование (MDS). Вычтем средние по обоим направлениям из квадратов расстояний и получим матрицу <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>B</mi><mo>=</mo><mi>−</mi><mfrac displaystyle="false"><mn>1</mn><mn>2</mn></mfrac><mi>J</mi><mrow><mo stretchy="true" form="prefix">(</mo><msubsup><mi>F</mi><mrow><mi>i</mi><mi>j</mi></mrow><mn>2</mn></msubsup><mo stretchy="true" form="postfix">)</mo></mrow><mi>J</mi></mrow><annotation encoding="application/x-tex">B=-\tfrac12 J(F_{ij}^2)J</annotation></semantics></math>, где <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>J</mi><mo>=</mo><mi>I</mi><mo>−</mo><mn>𝟏</mn><msup><mn>𝟏</mn><mi>⊤</mi></msup><mi>/</mi><mn>20</mn></mrow><annotation encoding="application/x-tex">J=I-\mathbf1\mathbf1^\top/20</annotation></semantics></math>. Координаты зададим двумя собственными векторами для наибольших положительных собственных значений, умноженными на квадратные корни этих значений.</p>
@@ -2106,6 +2241,8 @@ F–M–V   50 &gt; 28 + 21
     <span class="k">assert</span> <span class="nb">set</span><span class="p">(</span><span class="n">bs</span><span class="o">.</span><span class="n">critical_triples</span><span class="p">)</span> <span class="o">==</span> <span class="p">{</span><span class="s1">'C–L–Y'</span><span class="p">,</span><span class="s1">'I–V–T'</span><span class="p">,</span><span class="s1">'A–V–I'</span><span class="p">}</span>
     <span class="k">assert</span> <span class="n">hy1</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="s1">'BLOSUM35'</span><span class="p">,</span><span class="s1">'triples_without_hydro'</span><span class="p">]</span> <span class="o">==</span> <span class="s1">'G–S–T'</span>
     <span class="k">assert</span> <span class="n">np</span><span class="o">.</span><span class="n">isclose</span><span class="p">(</span><span class="n">hy1</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="s1">'BLOSUM35'</span><span class="p">,</span><span class="s1">'alpha_13'</span><span class="p">],</span> <span class="mf">.83140731995828</span><span class="p">)</span>
+    <span class="k">assert</span> <span class="n">critical_bs</span><span class="o">.</span><span class="n">gap</span><span class="o">.</span><span class="n">tolist</span><span class="p">()</span> <span class="o">==</span> <span class="p">[</span><span class="s1">'5'</span><span class="p">,</span><span class="s1">'1'</span><span class="p">,</span><span class="s1">'1'</span><span class="p">,</span><span class="s1">'1'</span><span class="p">,</span><span class="s1">'1'</span><span class="p">,</span><span class="s1">'1'</span><span class="p">]</span>
+    <span class="k">assert</span> <span class="n">math</span><span class="o">.</span><span class="n">comb</span><span class="p">(</span><span class="mi">20</span><span class="p">,</span><span class="mi">3</span><span class="p">)</span> <span class="o">-</span> <span class="n">math</span><span class="o">.</span><span class="n">comb</span><span class="p">(</span><span class="mi">13</span><span class="p">,</span><span class="mi">3</span><span class="p">)</span> <span class="o">==</span> <span class="mi">854</span>
     <span class="k">assert</span> <span class="nb">len</span><span class="p">(</span><span class="n">grantham</span><span class="p">)</span> <span class="o">==</span> <span class="mi">2</span><span class="o">*</span><span class="p">(</span><span class="mi">20</span><span class="o">+</span><span class="mi">14</span><span class="p">)</span><span class="o">*</span><span class="mi">3</span> <span class="ow">and</span> <span class="p">(</span><span class="n">grantham</span><span class="o">.</span><span class="n">pairs</span> <span class="o">==</span> <span class="mi">190</span><span class="p">)</span><span class="o">.</span><span class="n">all</span><span class="p">()</span>
     <span class="n">rank_table</span> <span class="o">=</span> <span class="n">grantham</span><span class="o">.</span><span class="n">pivot</span><span class="p">(</span><span class="n">index</span><span class="o">=</span><span class="p">[</span><span class="s1">'variant'</span><span class="p">,</span><span class="s1">'name'</span><span class="p">],</span><span class="n">columns</span><span class="o">=</span><span class="s1">'method'</span><span class="p">,</span><span class="n">values</span><span class="o">=</span><span class="s1">'spearman'</span><span class="p">)</span>
     <span class="k">assert</span> <span class="n">np</span><span class="o">.</span><span class="n">allclose</span><span class="p">(</span><span class="n">rank_table</span><span class="o">.</span><span class="n">original</span><span class="p">,</span> <span class="n">rank_table</span><span class="o">.</span><span class="n">power</span><span class="p">,</span> <span class="n">rtol</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">atol</span><span class="o">=</span><span class="mf">1e-12</span><span class="p">)</span>
@@ -2129,11 +2266,11 @@ F–M–V   50 &gt; 28 + 21
  <div class="choice"><label for="matrix">Сравнить две формулы для матрицы</label><select id="matrix" aria-label="Выберите матрицу"></select></div>
  <p id="matrix-note" aria-live="polite"></p>
  <div class="table-scroll"><table id="samples"><thead><tr><th scope="col">Показатель</th><th scope="col">D₁</th><th scope="col">D₂</th></tr></thead><tbody></tbody></table></div>
- <p class="hint">В строках для 13 букв исключены V, L, I, M, F, Y и W. Остальные показатели относятся к 20 буквам. Доля новых равенств рассчитана для замыкания. Корреляции Спирмена с Грантамом показаны только для матриц, где допустимы обе коррекции.</p>
+ <p class="hint">Разрыв Δ — длина прямого ребра минус сумма двух сторон обхода. В строках для 13 букв исключены V, L, I, M, F, Y и W. Остальные показатели относятся к 20 буквам. Доля новых равенств рассчитана для замыкания. Корреляции Спирмена с Грантамом показаны только для матриц, где допустимы обе коррекции.</p>
 </section>
 
 <details class="code"><summary>Просмотр произвольной матрицы <b>Python · 29</b></summary><pre class="highlight"><span class="n">selected</span> <span class="o">=</span> <span class="s1">'PAM250'</span>
-<span class="n">show_frame</span><span class="p">(</span><span class="n">critical_frame</span><span class="p">(</span><span class="n">overview</span><span class="p">,</span> <span class="p">[</span><span class="n">selected</span><span class="p">]),</span> <span class="p">{</span><span class="s1">'α*'</span><span class="p">:</span><span class="mi">8</span><span class="p">,</span><span class="s1">'p*'</span><span class="p">:</span><span class="mi">8</span><span class="p">})</span>
+<span class="n">show_frame</span><span class="p">(</span><span class="n">critical_frame</span><span class="p">(</span><span class="n">overview</span><span class="p">,</span> <span class="p">[</span><span class="n">selected</span><span class="p">],</span> <span class="n">triples</span><span class="p">),</span> <span class="p">{</span><span class="s1">'α*'</span><span class="p">:</span><span class="mi">8</span><span class="p">,</span><span class="s1">'p*'</span><span class="p">:</span><span class="mi">8</span><span class="p">})</span>
 <span class="n">examples</span> <span class="o">=</span> <span class="n">triples</span><span class="p">[(</span><span class="n">triples</span><span class="o">.</span><span class="n">name</span> <span class="o">==</span> <span class="n">selected</span><span class="p">)</span> <span class="o">&amp;</span> <span class="n">triples</span><span class="o">.</span><span class="n">critical</span><span class="p">]</span>
 <span class="k">if</span> <span class="ow">not</span> <span class="n">examples</span><span class="o">.</span><span class="n">empty</span><span class="p">:</span>
     <span class="n">show_frame</span><span class="p">(</span><span class="n">examples</span><span class="p">[[</span><span class="s1">'triple'</span><span class="p">,</span><span class="s1">'left'</span><span class="p">,</span><span class="s1">'right'</span><span class="p">,</span><span class="s1">'direct'</span><span class="p">,</span><span class="s1">'gap'</span><span class="p">]])</span>
@@ -2145,6 +2282,7 @@ F–M–V   50 &gt; 28 + 21
       <th>α*</th>
       <th>p*</th>
       <th>Критические тройки</th>
+      <th>Δ</th>
     </tr>
   </thead>
   <tbody>
@@ -2154,6 +2292,7 @@ F–M–V   50 &gt; 28 + 21
       <td>0,56389552</td>
       <td>1,77337815</td>
       <td>H–N–S</td>
+      <td>2</td>
     </tr>
   </tbody>
 </table></div><div class="table-scroll"><table class="dataframe">
@@ -2224,7 +2363,7 @@ F–M–V   50 &gt; 28 + 21
 <hr><a href="#top">↑ К началу</a>
 </main></div></div>
 <script>
-const sources = {"PAM30": {"D1": ["18", "0.86438614281697", "N–S–C", "31", "0.17265385686438", "18", "", "1.156890364694", "4", "0.86438614281697", "0.59276212870249", "0.5896745686941"], "D2": ["8", "0.89331140281061", "C–Y–F", "1", "0.0055694792536898", "8", "", "1.1194304660768", "0", "1", "0.61417647014837", "0.61398772958014"]}, "PAM40": {"D1": ["14", "0.8572375796434", "K–R–W", "31", "0.17265385686438", "14", "", "1.1665377530649", "4", "0.90901878861021", "0.57773477209111", "0.576987106584"], "D2": ["6", "0.86377625476769", "R–Q–E", "1", "0.0055694792536898", "6", "", "1.1577072123486", "1", "0.86377625476769", "0.6349424351158", "0.63864654860048"]}, "PAM50": {"D1": ["12", "0.90459167996173", "R–Q–E", "34", "0.18936229462545", "12", "", "1.1054711447736", "3", "0.90459167996173", "0.59513516281223", "0.59626494833394"], "D2": ["8", "0.86213724164124", "R–Q–E", "9", "0.050125313283208", "8", "", "1.1599081349233", "1", "0.86213724164124", "0.64619631482767", "0.64912888873322"]}, "PAM60": {"D1": ["20", "0.81651669511278", "N–S–C", "49", "0.2729044834308", "20", "", "1.2247147008573", "7", "0.81651669511278", "0.59531521611798", "0.58960722612367"], "D2": ["7", "0.8367780724156", "L–M–K", "20", "0.1113895850738", "7", "", "1.1950599961507", "1", "0.93306380136716", "0.64552630034988", "0.64752543501264"]}, "PAM70": {"D1": ["20", "0.81651669511278", "N–S–C", "68", "0.37872458925091", "19", "", "1.2247147008573", "5", "0.81651669511278", "0.59720791746369", "0.59389037625543"], "D2": ["9", "0.85796958104299", "F–I–V", "8", "0.044555834029518", "9", "", "1.1655424878634", "1", "0.98129223520753", "0.66226310166946", "0.66458648346213"]}, "PAM80": {"D1": ["30", "0.72807349992661", "T–S–W", "132", "0.73517126148705", "27", "", "1.3734877043332", "15", "0.774279342636", "0.59268114921345", "0.58248272452066"], "D2": ["13", "0.74162198643979", "N–D–E", "0", "0", "13", "", "1.3483958381555", "2", "0.74162198643979", "0.66982794303799", "0.66724008174287"]}, "PAM90": {"D1": ["29", "0.774279342636", "N–D–E", "137", "0.7630186577555", "27", "", "1.2915235431641", "13", "0.774279342636", "0.58413782579581", "0.57743723298211"], "D2": ["11", "0.74162198643979", "N–D–E", "8", "0.044555834029518", "11", "", "1.3483958381555", "3", "0.74162198643979", "0.66647229470202", "0.66513571862148"]}, "PAM100": {"D1": ["23", "0.69424191363062", "N–D–E", "80", "0.44555834029518", "21", "", "1.4404200904126", "10", "0.69424191363062", "0.60362037213849", "0.59381175318012"], "D2": ["19", "0.69424191363062", "N–D–E", "13", "0.072403230297967", "19", "", "1.4404200904126", "7", "0.69424191363062", "0.69179633022526", "0.68942188956433"]}, "PAM110": {"D1": ["42", "0.75488623074392", "G–N–H", "182", "1.0136452241715", "35", "", "1.3247029277704", "16", "0.75488623074392", "0.58670071272652", "0.57977463526019"], "D2": ["13", "0.85834634471717", "Q–H–Y", "16", "0.089111668059036", "13", "", "1.1650308831099", "6", "0.91937317154894", "0.67951297509386", "0.67490811222448"]}, "PAM120": {"D1": ["46", "0.66391552006858", "T–S–W", "223", "1.2419938735728", "37", "", "1.5062157304241", "23", "0.66884967387662", "0.58946396336481", "0.56672746428138"], "D2": ["16", "0.80687527940046", "L–M–K", "12", "0.066833751044277", "16", "", "1.2393489124404", "6", "0.93161767563444", "0.66782265348377", "0.66922572596698"]}, "PAM130": {"D1": ["39", "0.66391552006858", "T–S–W", "198", "1.1027568922306", "35", "", "1.5062157304241", "17", "0.69956527412716", "0.61090749863577", "0.59362914078297"], "D2": ["16", "0.79685047878637", "Q–H–Y", "20", "0.1113895850738", "15", "", "1.2549405774632", "4", "0.88817198952621", "0.6889815068672", "0.69392255379634"]}, "PAM140": {"D1": ["50", "0.69956527412716", "C–S–T", "240", "1.3366750208855", "43", "", "1.429459175554", "22", "0.69956527412716", "0.60436235722067", "0.58290451905145"], "D2": ["19", "0.76488115333309", "Q–H–Y", "17", "0.094681147312726", "19", "", "1.3073926526263", "9", "0.92794336765271", "0.69814072248972", "0.69650114574992"]}, "PAM150": {"D1": ["56", "0.61872184387197", "N–S–C", "317", "1.7655249234197", "50", "", "1.6162351627057", "28", "0.61872184387197", "0.58792679964462", "0.55749999500432"], "D2": ["26", "0.74951624087252", "C–Y–F", "31", "0.17265385686438", "24", "", "1.3341939046389", "12", "0.87673733330007", "0.70518984732225", "0.69919137677242"]}, "PAM160": {"D1": ["63", "0.61872184387197", "N–S–C", "315", "1.7543859649123", "49", "", "1.6162351627057", "28", "0.61872184387197", "0.5877362267158", "0.56026810625483"], "D2": ["19", "0.74951624087252", "C–Y–F", "38", "0.21164021164021", "17", "", "1.3341939046389", "11", "0.87673733330007", "0.69520510853335", "0.6930534518228"]}, "PAM170": {"D1": ["65", "0.60183418167937", "A–S–W", "218", "1.2141464773044", "50", "", "1.6615872451937", "28", "0.68153309714372", "0.59441753952444", "0.56450427328127"], "D2": ["17", "0.82261121666808", "F–I–V", "17", "0.094681147312726", "17", "", "1.2156410947694", "5", "0.90239837726444", "0.7079393972399", "0.70556489938653"]}, "PAM180": {"D1": ["55", "0.66391552006858", "D–N–Y", "185", "1.0303536619326", "42", "", "1.5062157304241", "22", "0.69424191363062", "0.60344970015339", "0.5867601252251"], "D2": ["26", "0.73066131816076", "F–I–V", "69", "0.38429406850459", "26", "", "1.3686231570562", "6", "0.84787535280726", "0.70145564640593", "0.70362462702057"]}, "PAM190": {"D1": ["68", "0.61465216663684", "D–N–H", "240", "1.3366750208855", "54", "", "1.6269364272669", "32", "0.61465216663684", "0.5998516102993", "0.57502567810593"], "D2": ["18", "0.79880789200953", "L–M–K", "42", "0.23391812865497", "18", "", "1.2518654485052", "4", "0.83485234707683", "0.71607170846633", "0.71483665586902"]}, "PAM200": {"D1": ["89", "0.58658619968534", "N–S–C", "311", "1.7321080478975", "68", "", "1.7047792814363", "42", "0.58658619968534", "0.58763003296834", "0.54908600904976"], "D2": ["26", "0.7679873294096", "L–M–K", "31", "0.17265385686438", "25", "", "1.3021048156729", "11", "0.79301746361892", "0.72448456049815", "0.72331537643684"]}, "PAM210": {"D1": ["95", "0.53624923154857", "C–S–T", "298", "1.6597048175996", "65", "", "1.8648045370848", "43", "0.53624923154857", "0.57926754634634", "0.5566313876061"], "D2": ["25", "0.65837445201742", "I–T–S", "53", "0.29518240044556", "23", "", "1.5188924736307", "9", "0.72716015141243", "0.71420879121255", "0.70969193865088"]}, "PAM220": {"D1": ["97", "", "", "277", "1.5427457532721", "62", "D–E", "", "41", "", "", ""], "D2": ["36", "", "", "99", "0.55137844611529", "30", "D–E", "", "12", "", "", ""]}, "PAM230": {"D1": ["112", "", "", "361", "2.010582010582", "83", "D–E", "", "52", "", "", ""], "D2": ["41", "", "", "116", "0.64605959342801", "41", "D–E", "", "17", "", "", ""]}, "PAM240": {"D1": ["100", "", "", "325", "1.8100807574492", "71", "D–E", "", "46", "", "", ""], "D2": ["37", "", "", "34", "0.18936229462545", "39", "D–E", "", "12", "", "", ""]}, "PAM250": {"D1": ["89", "0.56389552425994", "H–N–S", "280", "1.5594541910331", "63", "", "1.7733781471531", "30", "0.56389552425994", "0.60872283637962", "0.58067968423835"], "D2": ["21", "0.67350579465716", "G–V–I", "79", "0.43998886104149", "20", "", "1.4847682201592", "5", "0.75647079736603", "0.73383537301576", "0.74377050858329"]}, "BLOSUM30": {"D1": ["22", "0.66369111077005", "C–L–Y", "114", "0.63492063492063", "18", "", "1.5067250167623", "0", "1", "0.45676922699132", "0.46265445731829"], "D2": ["6", "0.75647079736603", "L–M–K", "5", "0.027847396268449", "6", "", "1.3219280948874", "0", "1", "0.50916456722149", "0.50950742216722"]}, "BLOSUM35": {"D1": ["5", "0.748221702478", "I–V–T", "44", "0.24505708716235", "5", "", "1.3365022648877", "1", "0.83140731995828", "0.53415307983487", "0.53785120349893"], "D2": ["4", "0.748221702478", "I–V–T", "42", "0.23391812865497", "4", "", "1.3365022648877", "0", "1", "0.61226338731802", "0.61832800925993"]}, "BLOSUM40": {"D1": ["3", "0.79194376536059", "I–V–T", "9", "0.050125313283208", "3", "", "1.2627159196647", "0", "1", "0.59161889522314", "0.59038609866887"], "D2": ["1", "0.89534685650949", "I–V–T", "1", "0.0055694792536898", "1", "", "1.1168855876688", "0", "1", "0.69635681297643", "0.69714031315645"]}, "BLOSUM45": {"D1": ["0", "1", "", "0", "0", "0", "", "1", "0", "1", "0.62812949185333", "0.62812949185333"], "D2": ["0", "1", "", "0", "0", "0", "", "1", "0", "1", "0.71149587938813", "0.71149587938813"]}, "BLOSUM50": {"D1": ["0", "1", "", "0", "0", "0", "", "1", "0", "1", "0.66272850645915", "0.66272850645915"], "D2": ["0", "1", "", "0", "0", "0", "", "1", "0", "1", "0.66959920810445", "0.66959920810445"]}, "BLOSUM55": {"D1": ["1", "0.79854596359236", "A–V–I", "6", "0.033416875522139", "1", "", "1.2522760687455", "0", "1", "0.65580371922823", "0.65527951069306"], "D2": ["1", "0.88600536230756", "A–V–I", "3", "0.016708437761069", "1", "", "1.1286613405991", "0", "1", "0.66451947396197", "0.6658110806098"]}, "BLOSUM60": {"D1": ["0", "1", "", "0", "0", "0", "", "1", "0", "1", "0.66931039002912", "0.66931039002912"], "D2": ["0", "1", "", "0", "0", "0", "", "1", "0", "1", "0.62468107040442", "0.62468107040442"]}, "BLOSUM62": {"D1": ["0", "1", "", "0", "0", "0", "", "1", "0", "1", "0.62965374119326", "0.62965374119326"], "D2": ["0", "1", "", "0", "0", "0", "", "1", "0", "1", "0.64389882992863", "0.64389882992863"]}, "BLOSUM65": {"D1": ["0", "1", "", "0", "0", "0", "", "1", "0", "1", "0.63642135887099", "0.63642135887099"], "D2": ["0", "1", "", "0", "0", "0", "", "1", "0", "1", "0.67477500346483", "0.67477500346483"]}, "BLOSUM70": {"D1": ["1", "0.748221702478", "A–V–I", "8", "0.044555834029518", "1", "", "1.3365022648877", "0", "1", "0.65100439950835", "0.65011853469859"], "D2": ["1", "0.748221702478", "A–V–I", "1", "0.0055694792536898", "1", "", "1.3365022648877", "0", "1", "0.66869230064007", "0.67214927105355"]}, "BLOSUM75": {"D1": ["1", "0.748221702478", "A–V–I", "7", "0.038986354775828", "1", "", "1.3365022648877", "0", "1", "0.66103742603397", "0.66020820828627"], "D2": ["2", "0.748221702478", "A–V–I", "1", "0.0055694792536898", "2", "", "1.3365022648877", "0", "1", "0.65846058214682", "0.66110845474633"]}, "BLOSUM80": {"D1": ["0", "1", "", "0", "0", "0", "", "1", "0", "1", "0.65245170865565", "0.65245170865565"], "D2": ["0", "1", "", "0", "0", "0", "", "1", "0", "1", "0.69626845934975", "0.69626845934975"]}, "BLOSUM85": {"D1": ["0", "1", "", "0", "0", "0", "", "1", "0", "1", "0.66723751144607", "0.66723751144607"], "D2": ["0", "1", "", "0", "0", "0", "", "1", "0", "1", "0.66612562836982", "0.66612562836982"]}, "BLOSUM90": {"D1": ["0", "1", "", "0", "0", "0", "", "1", "0", "1", "0.6629451057919", "0.6629451057919"], "D2": ["0", "1", "", "0", "0", "0", "", "1", "0", "1", "0.68540146236063", "0.68540146236063"]}};
+const sources = {"PAM30": {"D1": ["18", "0.86438614281697", "N–S–C", "31", "0.17265385686438", "18", "", "1.156890364694", "4", "0.86438614281697", "0.59276212870249", "0.5896745686941", "2"], "D2": ["8", "0.89331140281061", "C–Y–F", "1", "0.0055694792536898", "8", "", "1.1194304660768", "0", "1", "0.61417647014837", "0.61398772958014", "17/95"]}, "PAM40": {"D1": ["14", "0.8572375796434", "K–R–W", "31", "0.17265385686438", "14", "", "1.1665377530649", "4", "0.90901878861021", "0.57773477209111", "0.576987106584", "2"], "D2": ["6", "0.86377625476769", "R–Q–E", "1", "0.0055694792536898", "6", "", "1.1577072123486", "1", "0.86377625476769", "0.6349424351158", "0.63864654860048", "5/24"]}, "PAM50": {"D1": ["12", "0.90459167996173", "R–Q–E", "34", "0.18936229462545", "12", "", "1.1054711447736", "3", "0.90459167996173", "0.59513516281223", "0.59626494833394", "1"], "D2": ["8", "0.86213724164124", "R–Q–E", "9", "0.050125313283208", "8", "", "1.1599081349233", "1", "0.86213724164124", "0.64619631482767", "0.64912888873322", "1/5"]}, "PAM60": {"D1": ["20", "0.81651669511278", "N–S–C", "49", "0.2729044834308", "20", "", "1.2247147008573", "7", "0.81651669511278", "0.59531521611798", "0.58960722612367", "2"], "D2": ["7", "0.8367780724156", "L–M–K", "20", "0.1113895850738", "7", "", "1.1950599961507", "1", "0.93306380136716", "0.64552630034988", "0.64752543501264", "1/4"]}, "PAM70": {"D1": ["20", "0.81651669511278", "N–S–C", "68", "0.37872458925091", "19", "", "1.2247147008573", "5", "0.81651669511278", "0.59720791746369", "0.59389037625543", "2"], "D2": ["9", "0.85796958104299", "F–I–V", "8", "0.044555834029518", "9", "", "1.1655424878634", "1", "0.98129223520753", "0.66226310166946", "0.66458648346213", "16/91"]}, "PAM80": {"D1": ["30", "0.72807349992661", "T–S–W", "132", "0.73517126148705", "27", "", "1.3734877043332", "15", "0.774279342636", "0.59268114921345", "0.58248272452066", "3"], "D2": ["13", "0.74162198643979", "N–D–E", "0", "0", "13", "", "1.3483958381555", "2", "0.74162198643979", "0.66982794303799", "0.66724008174287", "7/33"]}, "PAM90": {"D1": ["29", "0.774279342636", "N–D–E", "137", "0.7630186577555", "27", "", "1.2915235431641", "13", "0.774279342636", "0.58413782579581", "0.57743723298211", "1"], "D2": ["11", "0.74162198643979", "N–D–E", "8", "0.044555834029518", "11", "", "1.3483958381555", "3", "0.74162198643979", "0.66647229470202", "0.66513571862148", "7/33"]}, "PAM100": {"D1": ["23", "0.69424191363062", "N–D–E", "80", "0.44555834029518", "21", "", "1.4404200904126", "10", "0.69424191363062", "0.60362037213849", "0.59381175318012", "1"], "D2": ["19", "0.69424191363062", "N–D–E", "13", "0.072403230297967", "19", "", "1.4404200904126", "7", "0.69424191363062", "0.69179633022526", "0.68942188956433", "1/5"]}, "PAM110": {"D1": ["42", "0.75488623074392", "G–N–H", "182", "1.0136452241715", "35", "", "1.3247029277704", "16", "0.75488623074392", "0.58670071272652", "0.57977463526019", "2"], "D2": ["13", "0.85834634471717", "Q–H–Y", "16", "0.089111668059036", "13", "", "1.1650308831099", "6", "0.91937317154894", "0.67951297509386", "0.67490811222448", "253/1365"]}, "PAM120": {"D1": ["46", "0.66391552006858", "T–S–W", "223", "1.2419938735728", "37", "", "1.5062157304241", "23", "0.66884967387662", "0.58946396336481", "0.56672746428138", "3"], "D2": ["16", "0.80687527940046", "L–M–K", "12", "0.066833751044277", "16", "", "1.2393489124404", "6", "0.93161767563444", "0.66782265348377", "0.66922572596698", "17/65"]}, "PAM130": {"D1": ["39", "0.66391552006858", "T–S–W", "198", "1.1027568922306", "35", "", "1.5062157304241", "17", "0.69956527412716", "0.61090749863577", "0.59362914078297", "3"], "D2": ["16", "0.79685047878637", "Q–H–Y", "20", "0.1113895850738", "15", "", "1.2549405774632", "4", "0.88817198952621", "0.6889815068672", "0.69392255379634", "7/26"]}, "PAM140": {"D1": ["50", "0.69956527412716", "C–S–T", "240", "1.3366750208855", "43", "", "1.429459175554", "22", "0.69956527412716", "0.60436235722067", "0.58290451905145", "2"], "D2": ["19", "0.76488115333309", "Q–H–Y", "17", "0.094681147312726", "19", "", "1.3073926526263", "9", "0.92794336765271", "0.69814072248972", "0.69650114574992", "45/143"]}, "PAM150": {"D1": ["56", "0.61872184387197", "N–S–C", "317", "1.7655249234197", "50", "", "1.6162351627057", "28", "0.61872184387197", "0.58792679964462", "0.55749999500432", "3"], "D2": ["26", "0.74951624087252", "C–Y–F", "31", "0.17265385686438", "24", "", "1.3341939046389", "12", "0.87673733330007", "0.70518984732225", "0.69919137677242", "7/24"]}, "PAM160": {"D1": ["63", "0.61872184387197", "N–S–C", "315", "1.7543859649123", "49", "", "1.6162351627057", "28", "0.61872184387197", "0.5877362267158", "0.56026810625483", "3"], "D2": ["19", "0.74951624087252", "C–Y–F", "38", "0.21164021164021", "17", "", "1.3341939046389", "11", "0.87673733330007", "0.69520510853335", "0.6930534518228", "7/24"]}, "PAM170": {"D1": ["65", "0.60183418167937", "A–S–W", "218", "1.2141464773044", "50", "", "1.6615872451937", "28", "0.68153309714372", "0.59441753952444", "0.56450427328127", "4"], "D2": ["17", "0.82261121666808", "F–I–V", "17", "0.094681147312726", "17", "", "1.2156410947694", "5", "0.90239837726444", "0.7079393972399", "0.70556489938653", "121/884"]}, "PAM180": {"D1": ["55", "0.66391552006858", "D–N–Y", "185", "1.0303536619326", "42", "", "1.5062157304241", "22", "0.69424191363062", "0.60344970015339", "0.5867601252251", "3"], "D2": ["26", "0.73066131816076", "F–I–V", "69", "0.38429406850459", "26", "", "1.3686231570562", "6", "0.84787535280726", "0.70145564640593", "0.70362462702057", "5/24"]}, "PAM190": {"D1": ["68", "0.61465216663684", "D–N–H", "240", "1.3366750208855", "54", "", "1.6269364272669", "32", "0.61465216663684", "0.5998516102993", "0.57502567810593", "2"], "D2": ["18", "0.79880789200953", "L–M–K", "42", "0.23391812865497", "18", "", "1.2518654485052", "4", "0.83485234707683", "0.71607170846633", "0.71483665586902", "97/390"]}, "PAM200": {"D1": ["89", "0.58658619968534", "N–S–C", "311", "1.7321080478975", "68", "", "1.7047792814363", "42", "0.58658619968534", "0.58763003296834", "0.54908600904976", "4"], "D2": ["26", "0.7679873294096", "L–M–K", "31", "0.17265385686438", "25", "", "1.3021048156729", "11", "0.79301746361892", "0.72448456049815", "0.72331537643684", "398/1365"]}, "PAM210": {"D1": ["95", "0.53624923154857", "C–S–T", "298", "1.6597048175996", "65", "", "1.8648045370848", "43", "0.53624923154857", "0.57926754634634", "0.5566313876061", "3"], "D2": ["25", "0.65837445201742", "I–T–S", "53", "0.29518240044556", "23", "", "1.5188924736307", "9", "0.72716015141243", "0.71420879121255", "0.70969193865088", "13/35"]}, "PAM220": {"D1": ["97", "", "", "277", "1.5427457532721", "62", "D–E", "", "41", "", "", "", ""], "D2": ["36", "", "", "99", "0.55137844611529", "30", "D–E", "", "12", "", "", "", ""]}, "PAM230": {"D1": ["112", "", "", "361", "2.010582010582", "83", "D–E", "", "52", "", "", "", ""], "D2": ["41", "", "", "116", "0.64605959342801", "41", "D–E", "", "17", "", "", "", ""]}, "PAM240": {"D1": ["100", "", "", "325", "1.8100807574492", "71", "D–E", "", "46", "", "", "", ""], "D2": ["37", "", "", "34", "0.18936229462545", "39", "D–E", "", "12", "", "", "", ""]}, "PAM250": {"D1": ["89", "0.56389552425994", "H–N–S", "280", "1.5594541910331", "63", "", "1.7733781471531", "30", "0.56389552425994", "0.60872283637962", "0.58067968423835", "2"], "D2": ["21", "0.67350579465716", "G–V–I", "79", "0.43998886104149", "20", "", "1.4847682201592", "5", "0.75647079736603", "0.73383537301576", "0.74377050858329", "4/15"]}, "BLOSUM30": {"D1": ["22", "0.66369111077005", "C–L–Y", "114", "0.63492063492063", "18", "", "1.5067250167623", "0", "1", "0.45676922699132", "0.46265445731829", "5"], "D2": ["6", "0.75647079736603", "L–M–K", "5", "0.027847396268449", "6", "", "1.3219280948874", "0", "1", "0.50916456722149", "0.50950742216722", "3/10"]}, "BLOSUM35": {"D1": ["5", "0.748221702478", "I–V–T", "44", "0.24505708716235", "5", "", "1.3365022648877", "1", "0.83140731995828", "0.53415307983487", "0.53785120349893", "1"], "D2": ["4", "0.748221702478", "I–V–T", "42", "0.23391812865497", "4", "", "1.3365022648877", "0", "1", "0.61226338731802", "0.61832800925993", "1/5"]}, "BLOSUM40": {"D1": ["3", "0.79194376536059", "I–V–T", "9", "0.050125313283208", "3", "", "1.2627159196647", "0", "1", "0.59161889522314", "0.59038609866887", "1"], "D2": ["1", "0.89534685650949", "I–V–T", "1", "0.0055694792536898", "1", "", "1.1168855876688", "0", "1", "0.69635681297643", "0.69714031315645", "5/66"]}, "BLOSUM45": {"D1": ["0", "1", "", "0", "0", "0", "", "1", "0", "1", "0.62812949185333", "0.62812949185333", ""], "D2": ["0", "1", "", "0", "0", "0", "", "1", "0", "1", "0.71149587938813", "0.71149587938813", ""]}, "BLOSUM50": {"D1": ["0", "1", "", "0", "0", "0", "", "1", "0", "1", "0.66272850645915", "0.66272850645915", ""], "D2": ["0", "1", "", "0", "0", "0", "", "1", "0", "1", "0.66959920810445", "0.66959920810445", ""]}, "BLOSUM55": {"D1": ["1", "0.79854596359236", "A–V–I", "6", "0.033416875522139", "1", "", "1.2522760687455", "0", "1", "0.65580371922823", "0.65527951069306", "1"], "D2": ["1", "0.88600536230756", "A–V–I", "3", "0.016708437761069", "1", "", "1.1286613405991", "0", "1", "0.66451947396197", "0.6658110806098", "1/11"]}, "BLOSUM60": {"D1": ["0", "1", "", "0", "0", "0", "", "1", "0", "1", "0.66931039002912", "0.66931039002912", ""], "D2": ["0", "1", "", "0", "0", "0", "", "1", "0", "1", "0.62468107040442", "0.62468107040442", ""]}, "BLOSUM62": {"D1": ["0", "1", "", "0", "0", "0", "", "1", "0", "1", "0.62965374119326", "0.62965374119326", ""], "D2": ["0", "1", "", "0", "0", "0", "", "1", "0", "1", "0.64389882992863", "0.64389882992863", ""]}, "BLOSUM65": {"D1": ["0", "1", "", "0", "0", "0", "", "1", "0", "1", "0.63642135887099", "0.63642135887099", ""], "D2": ["0", "1", "", "0", "0", "0", "", "1", "0", "1", "0.67477500346483", "0.67477500346483", ""]}, "BLOSUM70": {"D1": ["1", "0.748221702478", "A–V–I", "8", "0.044555834029518", "1", "", "1.3365022648877", "0", "1", "0.65100439950835", "0.65011853469859", "1"], "D2": ["1", "0.748221702478", "A–V–I", "1", "0.0055694792536898", "1", "", "1.3365022648877", "0", "1", "0.66869230064007", "0.67214927105355", "1/4"]}, "BLOSUM75": {"D1": ["1", "0.748221702478", "A–V–I", "7", "0.038986354775828", "1", "", "1.3365022648877", "0", "1", "0.66103742603397", "0.66020820828627", "1"], "D2": ["2", "0.748221702478", "A–V–I", "1", "0.0055694792536898", "2", "", "1.3365022648877", "0", "1", "0.65846058214682", "0.66110845474633", "1/4"]}, "BLOSUM80": {"D1": ["0", "1", "", "0", "0", "0", "", "1", "0", "1", "0.65245170865565", "0.65245170865565", ""], "D2": ["0", "1", "", "0", "0", "0", "", "1", "0", "1", "0.69626845934975", "0.69626845934975", ""]}, "BLOSUM85": {"D1": ["0", "1", "", "0", "0", "0", "", "1", "0", "1", "0.66723751144607", "0.66723751144607", ""], "D2": ["0", "1", "", "0", "0", "0", "", "1", "0", "1", "0.66612562836982", "0.66612562836982", ""]}, "BLOSUM90": {"D1": ["0", "1", "", "0", "0", "0", "", "1", "0", "1", "0.6629451057919", "0.6629451057919", ""], "D2": ["0", "1", "", "0", "0", "0", "", "1", "0", "1", "0.68540146236063", "0.68540146236063", ""]}};
 const select = document.getElementById('matrix');
 for(const key of Object.keys(sources))select.add(new Option(key,key));
 select.value='PAM250';
@@ -2236,6 +2375,7 @@ function fillMatrix(){
  ['Нарушения из 1 140 троек',q=>q[0]],['Критическая степень α*',q=>f(q[1],6)],
  ['Минимальный p*',q=>q[7]?f(q[7],6):'Не определён'],
  ['Критическая тройка',q=>q[2]||'—'],
+ ['Разрыв Δ у этой тройки',q=>q[12]||'—'],
  ['Нарушения на 13 буквах',q=>q[8]],
  ['Степень α* на 13 буквах',q=>f(q[9],6)],
  ['Укорочено пар из 190',q=>q[5]],
