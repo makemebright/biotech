@@ -2,7 +2,7 @@
 
 В PAM250 расстояние между серином S и гистидином H равно 5. Длина пути через аспарагин N равна 1 + 2 = 3. Для метрики это невозможно. Мы проверили все 1 140 троек в каждой из 37 матриц замен и сравнили два способа исправить такие нарушения.
 
-[Отчёт PDF](docs/report.pdf) · [Версия Word](docs/report.docx) · [Памятка к защите](docs/defense.pdf) · [Ноутбук с результатами](amino_acids_20x20.ipynb) · [Google Colab](https://colab.research.google.com/github/makemebright/biotech/blob/unslop-review/amino_acids_20x20.ipynb)
+[Отчёт PDF](docs/report.pdf) · [Версия Word](docs/report.docx) · [Презентация PowerPoint](docs/presentation.pptx) · [Памятка к защите](docs/defense.pdf) · [Ноутбук с результатами](amino_acids_20x20.ipynb) · [Google Colab](https://colab.research.google.com/github/makemebright/biotech/blob/unslop-review/amino_acids_20x20.ipynb)
 
 Для работы без сети [скачайте архив](https://github.com/makemebright/biotech/archive/refs/heads/unslop-review.zip), распакуйте его и откройте `amino_acids_20x20.html` в браузере. Нажмите «Выбрать матрицу», чтобы сравнить две формулы расстояния.
 
